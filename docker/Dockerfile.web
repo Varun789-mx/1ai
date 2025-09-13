@@ -1,56 +1,26 @@
-# Use official Bun image as base
-FROM oven/bun:1-alpine AS base
+# Use Bun alpine image
+FROM oven/bun:1-alpine
 
-# Install dependencies only when needed
-FROM base AS deps
-RUN apk add --no-cache libc6-compat
+# Set working directory
 WORKDIR /app
 
-# Copy package.json and bun.lock
+# Copy package files
 COPY frontend/package.json frontend/bun.lock* ./
+
 # Install dependencies
 RUN bun install
 
-# Rebuild the source code only when needed
-FROM base AS builder
-WORKDIR /app
-COPY --from=deps /app/node_modules ./node_modules
+# Copy source code
 COPY frontend/ .
 
-# Skip environment validation during build for Docker
-ENV SKIP_ENV_VALIDATION=1
+# Generate Prisma client and build
+RUN bunx prisma generate && bun run build
 
-# Generate Prisma client
-RUN bunx prisma generate
-
-# Build the application
-RUN bun run build
-
-# Production image, copy all the files and run next
-FROM base AS runner
-WORKDIR /app
-
-ENV NODE_ENV=production
-# Uncomment the following line in case you want to disable telemetry during runtime.
-ENV NEXT_TELEMETRY_DISABLED=1
-
-# Create a non-root user
-RUN addgroup --system --gid 1001 nodejs
-RUN adduser --system --uid 1001 nextjs
-
-# Copy the public folder
-COPY --from=builder /app/public ./public
-
-# Copy the built application
-COPY --from=builder --chown=nextjs:nodejs /app/.next ./.next
-COPY --from=builder --chown=nextjs:nodejs /app/package.json ./package.json
-
-# Switch to non-root user
-USER nextjs
+# Create non-root user
+RUN addgroup --system --gid 1001 nodejs && \
+    adduser --system --uid 1001 nextjs
 
 EXPOSE 3000
-
-ENV PORT=3000
 
 # Start the application
 CMD ["bun", "run", "start"]
