@@ -7,9 +7,7 @@ import remarkGfm from "remark-gfm";
 import SyntaxHighlighter from "react-syntax-highlighter";
 import { atomOneDark } from "react-syntax-highlighter/dist/esm/styles/hljs";
 import { useTheme } from "next-themes";
-import { cn } from "@/lib/utils";
-
-const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL ?? "http://localhost:3000";
+import { BACKEND_URL, cn } from "@/lib/utils";
 
 interface ArticleSummarizerData {
   id: string;

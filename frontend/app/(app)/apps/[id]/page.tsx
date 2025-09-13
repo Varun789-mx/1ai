@@ -8,11 +8,9 @@ import remarkGfm from "remark-gfm";
 import SyntaxHighlighter from "react-syntax-highlighter";
 import { atomOneDark } from "react-syntax-highlighter/dist/esm/styles/hljs";
 import { useTheme } from "next-themes";
-import { cn } from "@/lib/utils";
+import { BACKEND_URL, cn } from "@/lib/utils";
 import { useUser } from "@/hooks/useUser";
 import { useRouter } from "next/navigation";
-
-const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL ?? "http://localhost:3000";
 
 interface AppPageProps {
   params: Promise<{ id: string }>;

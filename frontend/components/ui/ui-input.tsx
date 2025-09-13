@@ -16,7 +16,7 @@ import ReactMarkdown from "react-markdown";
 import SyntaxHighlighter from "react-syntax-highlighter";
 import remarkGfm from "remark-gfm";
 import { Geist_Mono } from "next/font/google";
-import { cn } from "@/lib/utils";
+import { BACKEND_URL, cn } from "@/lib/utils";
 import TabsSuggestion from "./tabs-suggestion";
 import { ModelSelector } from "@/components/ui/model-selector";
 import { DEFAULT_MODEL_ID } from "@/models/constants";
@@ -46,8 +46,6 @@ interface Message {
   content: string;
 }
 
-const BACKEND_URL =
-  process.env.NEXT_PUBLIC_BACKEND_URL ?? "http://localhost:3000";
 
 interface UIInputProps {
   conversationId?: string;
