@@ -9,7 +9,7 @@ WORKDIR /app
 # Copy package.json and bun.lock
 COPY frontend/package.json frontend/bun.lock* ./
 # Install dependencies
-RUN bun install --frozen-lockfile
+RUN bun install
 
 # Rebuild the source code only when needed
 FROM base AS builder
