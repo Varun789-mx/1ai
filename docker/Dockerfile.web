@@ -41,9 +41,16 @@ RUN adduser --system --uid 1001 nextjs
 # Copy the public folder
 COPY --from=builder /app/public ./public
 
+# Copy the built application
+COPY --from=builder --chown=nextjs:nodejs /app/.next ./.next
+COPY --from=builder --chown=nextjs:nodejs /app/package.json ./package.json
+
+# Switch to non-root user
+USER nextjs
+
 EXPOSE 3000
 
 ENV PORT=3000
 
 # Start the application
-CMD ["bun", "start"]
+CMD ["bun", "run", "start"]
