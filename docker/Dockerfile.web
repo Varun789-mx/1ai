@@ -4,21 +4,13 @@ FROM oven/bun:1-alpine
 # Set working directory
 WORKDIR /app
 
-# Copy package files
-COPY frontend/package.json frontend/bun.lock* ./
+COPY frontend/ .
 
 # Install dependencies
 RUN bun install
 
-# Copy source code
-COPY frontend/ .
-
 # Generate Prisma client and build
 RUN bunx prisma generate && bun run build
-
-# Create non-root user
-RUN addgroup --system --gid 1001 nodejs && \
-    adduser --system --uid 1001 nextjs
 
 EXPOSE 3000
 
