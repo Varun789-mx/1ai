@@ -20,6 +20,9 @@ COPY frontend/ .
 # Skip environment validation during build for Docker
 ENV SKIP_ENV_VALIDATION=1
 
+# Generate Prisma client
+RUN bunx prisma generate
+
 # Build the application
 RUN bun run build
 
