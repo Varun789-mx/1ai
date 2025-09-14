@@ -17,9 +17,9 @@ html {
   --popover-foreground: hsl(0 0% 20%);
   --primary: hsl(217.2193 91.2195% 59.8039%);
   --primary-foreground: hsl(0 0% 100%);
-  --secondary: hsl(220 14.2857% 95.8824%);
+  --secondary: hsl(220 14.2857% 90.8824%);
   --secondary-foreground: hsl(215 13.7931% 34.1176%);
-  --muted: hsl(210 20% 98.0392%);
+  --muted: hsl(210 20% 96.0784%);
   --muted-foreground: hsl(220 8.9362% 46.0784%);
   --accent: hsl(204 93.75% 93.7255%);
   --accent-foreground: hsl(224.4444 64.2857% 32.9412%);
@@ -68,7 +68,7 @@ html {
   --primary-foreground: hsl(0 0% 100%);
   --secondary: hsl(0 0% 14.902%);
   --secondary-foreground: hsl(0 0% 89.8039%);
-  --muted: hsl(0 0% 14.902%);
+  --muted: hsl(0 0% 10.902%);
   --muted-foreground: hsl(0 0% 63.9216%);
   --accent: hsl(224.4444 64.2857% 32.9412%);
   --accent-foreground: hsl(213.3333 96.9231% 87.2549%);

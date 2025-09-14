@@ -1,28 +1,24 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+
 "use client";
 import { v4 } from "uuid";
-import React, { useState, useRef, useEffect, useCallback, memo, useMemo } from "react";
+import React, { useState, useRef, useEffect, useCallback, memo } from "react";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import {
-  SpinnerGapIcon,
   CopyIcon,
-  ThumbsDownIcon,
-  ThumbsUpIcon,
   CheckIcon,
-  CheckCircleIcon,
-  ArrowsLeftRightIcon,
+  PaperPlaneRightIcon,
+  StopIcon,
 } from "@phosphor-icons/react";
 import ReactMarkdown from "react-markdown";
-import SyntaxHighlighter from "react-syntax-highlighter";
-import remarkGfm from "remark-gfm";
 import { Geist_Mono } from "next/font/google";
 import { BACKEND_URL, cn } from "@/lib/utils";
 import TabsSuggestion from "./tabs-suggestion";
 import { ModelSelector } from "@/components/ui/model-selector";
 import { DEFAULT_MODEL_ID } from "@/models/constants";
 import { useTheme } from "next-themes";
-import { ArrowUpIcon, WrapText } from "lucide-react";
-import { atomOneDark } from "react-syntax-highlighter/dist/esm/styles/hljs";
+import { ArrowDownIcon } from "lucide-react";
 import { useUser } from "@/hooks/useUser";
 import { useRouter } from "next/navigation";
 import { useConversationById } from "@/hooks/useConversation";
@@ -32,6 +28,7 @@ import { useGlobalKeyPress } from "@/hooks/useGlobalKeyPress";
 import { useExecutionContext } from "@/contexts/execution-context";
 import { QUERY_KEYS } from "@/constants/query-keys";
 import { useQueryClient } from "@tanstack/react-query";
+import { useMarkdown } from "@/hooks/useMarkdown";
 
 const geistMono = Geist_Mono({
   subsets: ["latin"],
@@ -46,255 +43,139 @@ interface Message {
   content: string;
 }
 
-
 interface UIInputProps {
   conversationId?: string;
 }
 
 // Memoized Message Component to prevent unnecessary re-renders
-const MessageComponent = memo(({ 
-  message, 
-  onCopy, 
-  copied, 
-  isWrapped, 
-  toggleWrap, 
-  resolvedTheme,
-  geistMono 
-}: {
-  message: Message;
-  onCopy: (content: string) => void;
-  copied: boolean;
-  isWrapped: boolean;
-  toggleWrap: () => void;
-  resolvedTheme: string | undefined;
-  geistMono: any;
-}) => {
-  // Memoize ReactMarkdown components to prevent recreation on every render
-  const markdownComponents = useMemo(() => ({
-    code(props: any) {
-      const { children, className, ...rest } = props;
-      const match = /language-(\w+)/.exec(className ?? "");
-      const isInline = !match;
-      const codeContent = Array.isArray(children)
-        ? children.join("")
-        : typeof children === "string"
-          ? children
-          : "";
+const MessageComponent = memo(
+  ({
+    message,
+    onCopy,
+    copied,
+    isWrapped,
+    toggleWrap,
+    resolvedTheme,
+    geistMono,
+  }: {
+    message: Message;
+    onCopy: (content: string) => void;
+    copied: boolean;
+    isWrapped: boolean;
+    toggleWrap: () => void;
+    resolvedTheme: string | undefined;
+    geistMono: any;
+  }) => {
+    const {
+      preprocessMarkdown,
+      markdownComponents,
+      remarkPlugins,
+      rehypePlugins,
+    } = useMarkdown({
+      onCopy,
+      copied,
+      isWrapped,
+      toggleWrap,
+      resolvedTheme,
+      geistMono,
+    });
 
-      return isInline ? (
-        <code
-          className={cn(
-            "bg-accent rounded-sm px-1 py-0.5 text-sm",
-            geistMono.className
-          )}
-          {...rest}
-        >
-          {children}
-        </code>
-      ) : (
-        <div
-          className={`${geistMono.className} my-4 overflow-hidden rounded-md`}
-        >
-          <div className="bg-accent flex items-center justify-between px-4 py-2 text-sm">
-            <div>{match ? match[1] : "text"}</div>
-            <div className="flex items-center gap-2">
-              <button
-                onClick={toggleWrap}
-                className={`hover:bg-muted/40 flex items-center gap-1.5 rounded px-2 py-1 text-xs font-medium transition-all duration-200`}
-                aria-label="Toggle line wrapping"
-              >
-                {isWrapped ? (
-                  <>
-                    <ArrowsLeftRightIcon
-                      weight="bold"
-                      className="h-3 w-3"
-                    />
-                  </>
-                ) : (
-                  <>
-                    <WrapText className="h-3 w-3" />
-                  </>
-                )}
-              </button>
-              <button
-                onClick={() => onCopy(codeContent)}
-                className={`hover:bg-muted/40 sticky top-10 flex items-center gap-1.5 rounded px-2 py-1 text-xs font-medium transition-all duration-200`}
-                aria-label="Copy code"
-              >
-                {copied ? (
-                  <>
-                    <CheckCircleIcon
-                      weight="bold"
-                      className="size-4"
-                    />
-                  </>
-                ) : (
-                  <>
-                    <CopyIcon className="size-4" />
-                  </>
-                )}
-              </button>
-            </div>
-          </div>
-          <SyntaxHighlighter
-            language={match ? match[1] : "text"}
-            style={atomOneDark}
-            customStyle={{
-              margin: 0,
-              padding: "1rem",
-              backgroundColor:
-                resolvedTheme === "dark"
-                  ? "#1a1620"
-                  : "#f5ecf9",
-              color:
-                resolvedTheme === "dark"
-                  ? "#e5e5e5"
-                  : "#171717",
-              borderRadius: 0,
-              borderBottomLeftRadius: "0.375rem",
-              borderBottomRightRadius: "0.375rem",
-              fontSize: "1.2rem",
-              fontFamily: `var(--font-geist-mono), ${geistMono.style.fontFamily}`,
-            }}
-            wrapLongLines={isWrapped}
-            codeTagProps={{
-              style: {
-                fontFamily: `var(--font-geist-mono), ${geistMono.style.fontFamily}`,
-                fontSize: "0.85em",
-                whiteSpace: isWrapped ? "pre-wrap" : "pre",
-                overflowWrap: isWrapped
-                  ? "break-word"
-                  : "normal",
-                wordBreak: isWrapped
-                  ? "break-word"
-                  : "keep-all",
-              },
-            }}
-            PreTag="div"
-          >
-            {codeContent}
-          </SyntaxHighlighter>
-        </div>
-      );
-    },
-    strong: (props: any) => (
-      <span className="font-bold">{props.children}</span>
-    ),
-    a: (props: any) => (
-      <a
-        className="text-primary underline"
-        href={props.href}
-      >
-        {props.children}
-      </a>
-    ),
-    h1: (props: any) => (
-      <h1 className="my-4 text-2xl font-bold">
-        {props.children}
-      </h1>
-    ),
-    h2: (props: any) => (
-      <h2 className="my-3 text-xl font-bold">
-        {props.children}
-      </h2>
-    ),
-    h3: (props: any) => (
-      <h3 className="my-2 text-lg font-bold">
-        {props.children}
-      </h3>
-    ),
-  }), [copied, isWrapped, toggleWrap, onCopy, resolvedTheme, geistMono]);
-
-  return (
-    <div
-      key={message.id}
-      className={`group mb-8 flex w-full flex-col ${message.role === "assistant" ? "items-start" : "items-end"} gap-2`}
-    >
+    return (
       <div
-        className={cn(
-          "prose cursor-pointer dark:prose-invert max-w-none rounded-lg px-4 py-2",
-          message.role === "user"
-            ? "bg-accent/10 w-fit max-w-full font-medium"
-            : "w-full p-0"
-        )}
+        key={message.id}
+        className={`group mb-8 flex w-full flex-col ${message.role === "assistant" ? "items-start" : "items-end"} gap-2`}
       >
-        <ReactMarkdown
-          remarkPlugins={[remarkGfm]}
-          components={markdownComponents}
+        <div
+          className={cn(
+            "prose cursor-pointer dark:prose-invert max-w-none rounded-xl px-4 py-2",
+            message.role === "user"
+              ? "bg-secondary w-fit max-w-full"
+              : "w-full p-0"
+          )}
         >
-          {message.content}
-        </ReactMarkdown>
-      </div>
-      <div className="font-medium">
-        {message.role === "assistant" && (
-          <div className="invisible flex w-fit items-center gap-2 text-base font-semibold group-hover:visible">
-            <button
+          <ReactMarkdown
+            remarkPlugins={remarkPlugins}
+            rehypePlugins={rehypePlugins}
+            components={markdownComponents}
+          >
+            {preprocessMarkdown(message.content)}
+          </ReactMarkdown>
+        </div>
+        <div className="font-medium">
+          {message.role === "assistant" && (
+            <div className="invisible flex w-fit items-center gap-2 text-base font-semibold group-hover:visible">
+              <Button
+                size="icon"
+                variant="secondary"
+                onClick={() => onCopy(message.content)}
+              >
+                {!copied ? (
+                  <CopyIcon weight="duotone" />
+                ) : (
+                  <CheckIcon weight="duotone" />
+                )}
+              </Button>
+            </div>
+          )}
+          {message.role === "user" && (
+            <Button
+              size="icon"
+              variant="secondary"
               onClick={() => onCopy(message.content)}
-              className="hover:bg-accent flex size-7 items-center justify-center rounded-lg"
             >
               {!copied ? (
-                <CopyIcon weight="bold" />
+                <CopyIcon weight="duotone" />
               ) : (
-                <CheckIcon weight="bold" />
+                <CheckIcon weight="duotone" />
               )}
-            </button>
-          </div>
-        )}
-        {message.role === "user" && (
-          <button
-            onClick={() => onCopy(message.content)}
-            className="hover:bg-accent flex size-7 items-center justify-center rounded-lg"
-          >
-            {!copied ? (
-              <CopyIcon weight="bold" />
-            ) : (
-              <CheckIcon weight="bold" />
-            )}
-          </button>
-        )}
+            </Button>
+          )}
+        </div>
       </div>
-    </div>
-  );
-});
+    );
+  }
+);
 
-MessageComponent.displayName = 'MessageComponent';
+MessageComponent.displayName = "MessageComponent";
 
-const MessagesList = memo(({ 
-  messages, 
-  onCopy, 
-  copied, 
-  isWrapped, 
-  toggleWrap, 
-  resolvedTheme, 
-  geistMono 
-}: {
-  messages: Array<Message>;
-  onCopy: (content: string) => void;
-  copied: boolean;
-  isWrapped: boolean;
-  toggleWrap: () => void;
-  resolvedTheme: string | undefined;
-  geistMono: any;
-}) => {
-  return (
-    <>
-      {messages.map((message) => (
-        <MessageComponent
-          key={message.id}
-          message={message}
-          onCopy={onCopy}
-          copied={copied}
-          isWrapped={isWrapped}
-          toggleWrap={toggleWrap}
-          resolvedTheme={resolvedTheme}
-          geistMono={geistMono}
-        />
-      ))}
-    </>
-  );
-});
+const MessagesList = memo(
+  ({
+    messages,
+    onCopy,
+    copied,
+    isWrapped,
+    toggleWrap,
+    resolvedTheme,
+    geistMono,
+  }: {
+    messages: Array<Message>;
+    onCopy: (content: string) => void;
+    copied: boolean;
+    isWrapped: boolean;
+    toggleWrap: () => void;
+    resolvedTheme: string | undefined;
+    geistMono: any;
+  }) => {
+    return (
+      <>
+        {messages.map((message) => (
+          <MessageComponent
+            key={message.id}
+            message={message}
+            onCopy={onCopy}
+            copied={copied}
+            isWrapped={isWrapped}
+            toggleWrap={toggleWrap}
+            resolvedTheme={resolvedTheme}
+            geistMono={geistMono}
+          />
+        ))}
+      </>
+    );
+  }
+);
 
-MessagesList.displayName = 'MessagesList';
+MessagesList.displayName = "MessagesList";
 
 const UIInput = ({
   conversationId: initialConversationId,
@@ -313,14 +194,11 @@ const UIInput = ({
     initialConversationId || v4()
   );
   const { resolvedTheme } = useTheme();
-  const { user, isLoading: isUserLoading } = useUser();
+  const { user } = useUser();
   const { conversation, loading: converstionLoading } = useConversationById(
     initialConversationId
   );
-  const {
-    userCredits,
-    isLoading: isCreditsLoading,
-  } = useCredits();
+  const { userCredits } = useCredits();
   const queryClient = useQueryClient();
   const { refreshExecutions } = useExecutionContext();
   const router = useRouter();
@@ -328,6 +206,38 @@ const UIInput = ({
   const toggleWrap = useCallback(() => {
     setIsWrapped((prev) => !prev);
   }, []);
+
+  const [isAtBottom, setIsAtBottom] = useState(true);
+  const [showScrollToBottom, setShowScrollToBottom] = useState(false);
+
+  const scrollToBottom = useCallback(
+    (force = false) => {
+      if (force || isAtBottom) {
+        messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+        setShowScrollToBottom(false);
+      }
+    },
+    [isAtBottom]
+  );
+
+  const handleScroll = useCallback(() => {
+    const { scrollY, innerHeight } = window;
+    const { scrollHeight } = document.documentElement;
+    const scrolledToBottom = scrollHeight - scrollY - innerHeight < 50; // 50px threshold
+
+    setIsAtBottom(scrolledToBottom);
+    setShowScrollToBottom(!scrolledToBottom && messages.length > 0);
+  }, [messages.length]);
+
+  useEffect(() => {
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [handleScroll]);
+
+  useEffect(() => {
+    const timeoutId = setTimeout(() => scrollToBottom(), 50);
+    return () => clearTimeout(timeoutId);
+  }, [messages, scrollToBottom]);
 
   useEffect(() => {
     if (conversation?.messages && initialConversationId) {
@@ -339,21 +249,15 @@ const UIInput = ({
   useGlobalKeyPress({
     inputRef: textareaRef,
     onKeyPress: (key: string) => {
-      setQuery(prev => prev + key);
+      setQuery((prev) => prev + key);
     },
-    disabled: !!(userCredits && userCredits.credits <= 0 && !userCredits.isPremium),
+    disabled: !!(
+      userCredits &&
+      userCredits.credits <= 0 &&
+      !userCredits.isPremium
+    ),
     loading: isLoading,
   });
-
-  useEffect(() => {
-    const scrollToBottom = () => {
-      messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-    };
-    
-    const timeoutId = setTimeout(scrollToBottom, 50);
-    
-    return () => clearTimeout(timeoutId);
-  }, [messages]);
 
   const processStream = async (response: Response, userMessage: string) => {
     if (!response.ok) {
@@ -477,8 +381,8 @@ const UIInput = ({
     } finally {
       setIsLoading(false);
       abortControllerRef.current = null;
-     refreshExecutions()
-  queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.CREDITS] });
+      refreshExecutions();
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.CREDITS] });
     }
   };
 
@@ -549,7 +453,7 @@ const UIInput = ({
       console.error("Error preparing request:", error);
       setIsLoading(false);
     } finally {
-      refreshExecutions()
+      refreshExecutions();
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.CREDITS] });
       setIsLoading(false);
     }
@@ -587,104 +491,131 @@ const UIInput = ({
   }
 
   return (
-    <div className="flex h-[96dvh] w-full overflow-hidden">
-      <div className="relative flex h-full w-full flex-col">
-        {!query && showWelcome && messages.length === 0 ? (
-          <div className="flex h-full w-full flex-col">
-            <div className="flex h-full w-full flex-col items-center justify-center">
-              <TabsSuggestion
-                suggestedInput={query}
-                setSuggestedInput={setQuery}
-              />
-            </div>
+    <div className="flex flex-col min-h-dvh max-w-3xl mx-auto w-full relative">
+      {!query && showWelcome && messages.length === 0 ? (
+        <div className="flex h-[calc(100vh-200px)] w-full flex-col">
+          <div className="flex h-full w-full flex-col items-center justify-center">
+            <TabsSuggestion
+              suggestedInput={query}
+              setSuggestedInput={setQuery}
+            />
           </div>
-        ) : (
-          <div className="no-scrollbar mt-6 flex h-full w-full flex-1 flex-col gap-4 overflow-y-auto px-4 pt-4 pb-10 md:px-8">
-            <div className="mx-auto h-full w-full max-w-4xl">
-              <MessagesList
-                messages={messages}
-                onCopy={handleCopy}
-                copied={copied}
-                isWrapped={isWrapped}
-                toggleWrap={toggleWrap}
-                resolvedTheme={resolvedTheme}
-                geistMono={geistMono}
-              />
-              {isLoading && (
-                <div className="flex h-5 items-start justify-start space-x-2">
-                  <div className="bg-accent h-2.5 w-2.5 animate-bounce rounded-full [animation-delay:0s]"></div>
-                  <div className="bg-accent h-2.5 w-2.5 animate-bounce rounded-full [animation-delay:0.2s] [animation-direction:reverse]"></div>
-                  <div className="bg-accent h-2.5 w-2.5 animate-bounce rounded-full [animation-delay:0.4s]"></div>
-                </div>
-              )}
-              <div ref={messagesEndRef} />
-            </div>
+        </div>
+      ) : (
+        <div className="flex-1 pt-12">
+          <div className="mx-auto w-full max-w-4xl px-4 md:px-8">
+            <MessagesList
+              messages={messages}
+              onCopy={handleCopy}
+              copied={copied}
+              isWrapped={isWrapped}
+              toggleWrap={toggleWrap}
+              resolvedTheme={resolvedTheme}
+              geistMono={geistMono}
+            />
+            {isLoading && (
+              <div className="flex h-5 items-start justify-start space-x-2">
+                <div className="bg-accent h-2.5 w-2.5 animate-bounce rounded-full [animation-delay:0s]"></div>
+                <div className="bg-accent h-2.5 w-2.5 animate-bounce rounded-full [animation-delay:0.2s] [animation-direction:reverse]"></div>
+                <div className="bg-accent h-2.5 w-2.5 animate-bounce rounded-full [animation-delay:0.4s]"></div>
+              </div>
+            )}
+            <div ref={messagesEndRef} />
           </div>
-        )}
+        </div>
+      )}
 
+      {showScrollToBottom ? (
+        <div
+          className={cn("bottom-44 right-4 z-50 justify-end flex px-5 sticky")}
+        >
+          <Button
+            onClick={() => scrollToBottom(true)}
+            size="icon"
+            className="h-10 w-10 rounded-full shadow-lg bg-neutral-700 dark:bg-neutral-100 hover:bg-neutral-600 dark:hover:bg-neutral-300 transition-all duration-200 text-neutral-100 dark:text-neutral-700"
+          >
+            <ArrowDownIcon className="h-4 w-4" />
+          </Button>
+        </div>
+      ) : (
+        <div className="h-10 w-10" />
+      )}
+
+      <div className="sticky bottom-4 bg-muted/40 backdrop-blur-3xl border border-border/50 mb-4 w-full rounded-2xl p-1">
         {/* Show upgrade prompt when user has no credits */}
         {userCredits && userCredits.credits <= 0 && !userCredits.isPremium && (
-          <div className="mb-4 w-full px-4 md:px-8">
-            <div className="mx-auto w-full max-w-4xl">
-              <UpgradeCTA variant="banner" />
-            </div>
+          <div className="mx-auto w-full max-w-4xl">
+            <UpgradeCTA variant="banner" />
           </div>
         )}
-
-        <div className="bg-muted/20 backdrop-blur-3xl border border-border/50 mb-4 w-full rounded-2xl p-1">
-          <div className="mx-auto w-full max-w-4xl">
-            <form
-              onSubmit={handleCreateChat}
-              className="bg-accent/30 dark:bg-accent/10 flex w-full flex-col rounded-xl p-3"
-            >
-              <Textarea
-                ref={textareaRef}
-                autoFocus
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && !e.shiftKey) {
-                    e.preventDefault();
-                    void handleCreateChat(e);
-                  }
-                }}
-                placeholder={
+        <div className="mx-auto w-full max-w-4xl">
+          <form
+            onSubmit={handleCreateChat}
+            className="bg-accent/80 dark:bg-accent/20 flex w-full flex-col rounded-xl p-3"
+          >
+            <Textarea
+              ref={textareaRef}
+              autoFocus
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault();
+                  void handleCreateChat(e);
+                }
+              }}
+              placeholder={
+                userCredits &&
+                userCredits.credits <= 0 &&
+                !userCredits.isPremium
+                  ? "You need credits to start a chat. Please upgrade to continue."
+                  : "Ask anything"
+              }
+              className="h-[2rem] resize-none rounded-none border-none bg-transparent px-0 py-1 shadow-none ring-0 focus-visible:ring-0 dark:bg-transparent"
+              disabled={
+                isLoading ||
+                !!(
                   userCredits &&
                   userCredits.credits <= 0 &&
                   !userCredits.isPremium
-                    ? "You need credits to start a chat. Please upgrade to continue."
-                    : "Ask anything"
-                }
-                className="h-[2rem] resize-none rounded-none border-none bg-transparent px-0 py-1 shadow-none ring-0 focus-visible:ring-0 dark:bg-transparent"
-                disabled={
-                  isLoading ||
-                  !!(
-                    userCredits &&
-                    userCredits.credits <= 0 &&
-                    !userCredits.isPremium
-                  )
-                }
-              />
-              <div className="mt-2 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <ModelSelector
-                    value={model}
-                    onValueChange={setModel}
-                    disabled={
-                      isLoading ||
-                      !!(
-                        userCredits &&
-                        userCredits.credits <= 0 &&
-                        !userCredits.isPremium
-                      )
+                )
+              }
+            />
+            <div className="mt-2 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <ModelSelector
+                  value={model}
+                  onValueChange={setModel}
+                  disabled={
+                    isLoading ||
+                    !!(
+                      userCredits &&
+                      userCredits.credits <= 0 &&
+                      !userCredits.isPremium
+                    )
+                  }
+                />
+              </div>
+              {isLoading ? (
+                <Button
+                  type="button"
+                  size="icon"
+                  variant="outline"
+                  onClick={() => {
+                    if (abortControllerRef.current) {
+                      abortControllerRef.current.abort();
+                      abortControllerRef.current = null;
+                      setIsLoading(false);
                     }
-                  />
-                </div>
+                  }}
+                >
+                  <StopIcon weight="duotone" className="size-4" />
+                </Button>
+              ) : (
                 <Button
                   type="submit"
                   size="icon"
                   disabled={
-                    isLoading ||
                     !query.trim() ||
                     !!(
                       userCredits &&
@@ -693,15 +624,11 @@ const UIInput = ({
                     )
                   }
                 >
-                  {isLoading ? (
-                    <SpinnerGapIcon className="animate-spin" />
-                  ) : (
-                    <ArrowUpIcon className="size-4" />
-                  )}
+                  <PaperPlaneRightIcon weight="duotone" className="size-4" />
                 </Button>
-              </div>
-            </form>
-          </div>
+              )}
+            </div>
+          </form>
         </div>
       </div>
     </div>

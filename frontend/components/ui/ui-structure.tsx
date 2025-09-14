@@ -102,48 +102,55 @@ export function UIStructure() {
             <div className="flex w-full flex-col items-center gap-2 rounded-lg">
               <div className="flex w-full items-center gap-2 rounded-lg p-1 text-lg justify-between">
                 <SidebarTrigger className="shrink-0" />
-                <h1 className="text-2xl font-bold text-foreground">
+                <h1 className="text-xl font-bold text-foreground">
                   1<span className="text-yellow-500">ai</span>
                 </h1>
                 <SearchBox executions={executions || []} />
               </div>
-              <Button
-                onClick={(e) => {
-                  e.preventDefault();
-                  router.push(`/ask`);
-                }}
-                className="w-full"
-                size="lg"
-              >
-                New Chat
-              </Button>
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="secondary" className="w-full" size="lg">
-                    Agents
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent className="w-80" side="top" align="start">
-                  {availableApps.map((app) => (
-                    <DropdownMenuItem
-                      key={app.id}
-                      className="flex items-start gap-3 p-3 cursor-pointer"
-                      onClick={() => handleAppNavigation(app.id)}
-                    >
-                      <div className="text-xl shrink-0">{app.icon}</div>
-                      <div className="flex flex-col gap-1">
-                        <div className="font-medium text-sm">{app.name}</div>
-                        <div className="text-xs text-muted-foreground leading-relaxed">
-                          {app.description}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2 w-full">
+                <Button
+                  onClick={(e) => {
+                    e.preventDefault();
+                    router.push(`/ask`);
+                  }}
+                  className="w-full"
+                  size="lg"
+                >
+                  New Chat
+                </Button>
+
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="secondary" className="w-full" size="lg">
+                      Agents
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent
+                    className="w-80"
+                    side="top"
+                    align="start"
+                  >
+                    {availableApps.map((app) => (
+                      <DropdownMenuItem
+                        key={app.id}
+                        className="flex items-start gap-3 p-3 cursor-pointer"
+                        onClick={() => handleAppNavigation(app.id)}
+                      >
+                        <div className="text-xl shrink-0">{app.icon}</div>
+                        <div className="flex flex-col gap-1">
+                          <div className="font-medium text-sm">{app.name}</div>
+                          <div className="text-xs text-muted-foreground leading-relaxed">
+                            {app.description}
+                          </div>
+                          <span className="text-xs bg-yellow-50 dark:bg-yellow-400/10 text-yellow-500 px-2 py-0.5 rounded w-fit">
+                            {app.credits} credits per use
+                          </span>
                         </div>
-                        <span className="text-xs bg-yellow-50 dark:bg-yellow-400/10 text-yellow-500 px-2 py-0.5 rounded w-fit">
-                          {app.credits} credits per use
-                        </span>
-                      </div>
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
             </div>
 
             {/* Remove the inline search completely */}
@@ -161,7 +168,7 @@ export function UIStructure() {
                 : uiExecutions.map((execution: Execution) => (
                     <SidebarMenuItem key={execution.id}>
                       <SidebarMenuButton
-                        className={`group relative w-full text-left hover:bg-primary/20 transition ${execution.id === currentConversationId ? "bg-primary/20" : ""}`}
+                        className={`group relative w-full text-left hover:bg-primary/20 transition ${execution.id === currentConversationId ? "bg-primary/20" : ""} rounded-xl px-4 h-9`}
                         onMouseEnter={() => setHoverChatId(execution.id)}
                         onMouseLeave={() => setHoverChatId("")}
                         onClick={() => router.push(`/ask/${execution.id}`)}

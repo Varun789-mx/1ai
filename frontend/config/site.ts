@@ -7,28 +7,66 @@ const DESCRIPTION =
 const BASE_URL = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3002";
 
 export const siteConfig: Metadata = {
-  title: TITLE,
+  title: {
+    default: TITLE,
+    template: `%s | ${TITLE}`,
+  },
   description: DESCRIPTION,
   icons: {
     icon: [
       {
-        media: "(prefers-color-scheme: light)",
-        url: "/favicon-dark.svg",
-        type: "image/svg+xml",
-      },
-      {
-        media: "(prefers-color-scheme: dark)",
         url: "/favicon.svg",
         type: "image/svg+xml",
       },
     ],
+    shortcut: "/favicon.svg",
+    apple: "/favicon.svg",
   },
 
   category: "AI",
   alternates: {
     canonical: BASE_URL,
   },
-
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: BASE_URL,
+    title: TITLE,
+    description: DESCRIPTION,
+    siteName: "1AI",
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "1AI - All-in-one AI Platform",
+        type: "image/png",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: TITLE,
+    description: DESCRIPTION,
+    images: ["/og-image.png"],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
+  verification: {
+    // Add your verification codes here when available
+    // google: "your-google-verification-code",
+    // yandex: "your-yandex-verification-code",
+    // yahoo: "your-yahoo-verification-code",
+  },
   keywords: [
     "1AI Chat",
     "AI Fiesta",
@@ -45,7 +83,19 @@ export const siteConfig: Metadata = {
     "self-hosted",
     "self-hosting",
     "self-host",
-    "self-hosting",
+    "artificial intelligence",
+    "machine learning",
+    "chatbot",
+    "AI platform",
+    "language models",
   ],
+  authors: [{ name: "1AI Team" }],
+  creator: "1AI Team",
+  publisher: "1AI",
+  formatDetection: {
+    email: false,
+    address: false,
+    telephone: false,
+  },
   metadataBase: new URL(BASE_URL!),
 };

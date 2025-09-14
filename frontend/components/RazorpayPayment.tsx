@@ -1,8 +1,9 @@
-"use client";
+/* eslint-disable @typescript-eslint/no-explicit-any */
 
+"use client";
 import { BACKEND_URL } from "@/lib/utils";
 import React, { useState } from "react";
-import { useRazorpay, RazorpayOrderOptions } from "react-razorpay";
+import { useRazorpay } from "react-razorpay";
 import axios from "axios";
 import { Button } from "./ui/button";
 import { toast } from "sonner";
@@ -10,6 +11,8 @@ import { Loader2 } from "lucide-react";
 import { useUser } from "@/hooks/useUser";
 import { useCredits } from "@/hooks/useCredits";
 import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
+import { QUERY_KEYS } from "@/constants/query-keys";
 
 const RZP_KEY = process.env.NEXT_PUBLIC_RZP_KEY ?? "rzp_live_haOcAMPhYa4O6r";
 
@@ -24,16 +27,17 @@ interface RazorpayPaymentProps {
   children?: React.ReactNode;
 }
 
-const RazorpayPayment: React.FC<RazorpayPaymentProps> = ({ 
-  plan, 
+const RazorpayPayment: React.FC<RazorpayPaymentProps> = ({
+  plan,
   className,
-  children 
+  children,
 }) => {
   const { error, isLoading: rzpLoading, Razorpay } = useRazorpay();
   const [isProcessing, setIsProcessing] = useState(false);
   const { user, isLoading: userLoading } = useUser();
   const { userCredits } = useCredits();
   const router = useRouter();
+  const queryClient = useQueryClient();
 
   const handlePayment = async () => {
     if (!user) {
@@ -51,17 +55,17 @@ const RazorpayPayment: React.FC<RazorpayPaymentProps> = ({
     try {
       setIsProcessing(true);
       toast.loading("Initializing payment...", { id: "payment-init" });
-      
+
       // Call the backend to create subscription order
       const res = await axios.post(
-        `${BACKEND_URL}/billing/init-subscribe`, 
-        { 
-          planType: plan.name.toLowerCase() 
-        }, 
+        `${BACKEND_URL}/billing/init-subscribe`,
+        {
+          planType: plan.name.toLowerCase(),
+        },
         {
           headers: {
-            "Authorization": `Bearer ${localStorage.getItem("token")}`
-          }
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
+          },
         }
       );
 
@@ -69,7 +73,7 @@ const RazorpayPayment: React.FC<RazorpayPaymentProps> = ({
 
       if (res.data.orderId) {
         const isYearlyPlan = plan.name.toLowerCase() === "yearly";
-        
+
         if (isYearlyPlan) {
           // Handle yearly plan as one-time payment
           const options = {
@@ -86,42 +90,54 @@ const RazorpayPayment: React.FC<RazorpayPaymentProps> = ({
             handler: async (response: any) => {
               // Payment successful
               if (response.razorpay_payment_id) {
-                toast.success("Payment successful! Your yearly plan is being activated...", {
-                  duration: 3000
-                });
+                toast.success(
+                  "Payment successful! Your yearly plan is being activated...",
+                  {
+                    duration: 3000,
+                  }
+                );
 
-                let signature = response.razorpay_signature;
-                let razorpay_payment_id = response.razorpay_payment_id;
+                const signature = response.razorpay_signature;
+                const razorpay_payment_id = response.razorpay_payment_id;
 
                 try {
                   console.log(BACKEND_URL);
                   console.log(response);
                   const response2 = await axios.post(
-                      `${BACKEND_URL}/billing/verify-payment`,
-                      {
-                        signature,
-                        razorpay_payment_id,
-                        orderId: res.data.orderId
+                    `${BACKEND_URL}/billing/verify-payment`,
+                    {
+                      signature,
+                      razorpay_payment_id,
+                      orderId: res.data.orderId,
+                    },
+                    {
+                      headers: {
+                        Authorization: `Bearer ${localStorage.getItem("token")}`,
                       },
+                    }
+                  );
+
+                  if (response2.data.success) {
+                    toast.success(
+                      response2.data.message ||
+                        "Payment successful! Your yearly plan is now active!",
                       {
-                        headers: {
-                          "Authorization": `Bearer ${localStorage.getItem("token")}`
-                        }
+                        duration: 5000,
                       }
                     );
-      
-                    if (response2.data.success) {
-                      toast.success(response2.data.message || "Payment successful! Your yearly plan is now active!", {
-                        duration: 5000
-                      });
-                      // Refresh user credits
-                      window.location.reload();
-                    } else {
-                      toast.error("Payment failed! Please try again.");
-                    }
+                    // Refresh user credits by invalidating cache
+                    await queryClient.invalidateQueries({
+                      queryKey: [QUERY_KEYS.CREDITS],
+                    });
+                  } else {
+                    toast.error("Payment failed! Please try again.");
+                  }
                 } catch (error: any) {
                   console.error("Error verifying payment:", error);
-                  toast.error(error?.response?.data?.error || "Payment failed! Please try again.");
+                  toast.error(
+                    error?.response?.data?.error ||
+                      "Payment failed! Please try again."
+                  );
                 }
               }
             },
@@ -129,7 +145,7 @@ const RazorpayPayment: React.FC<RazorpayPaymentProps> = ({
               ondismiss: () => {
                 setIsProcessing(false);
                 toast.info("Payment cancelled");
-              }
+              },
             },
             theme: {
               color: "#F37254",
@@ -152,40 +168,51 @@ const RazorpayPayment: React.FC<RazorpayPaymentProps> = ({
             handler: async (response: any) => {
               // Payment successful
               if (response.razorpay_payment_id) {
-                toast.success("Payment successful! Your subscription is being activated...", {
-                  duration: 3000
-                });
+                toast.success(
+                  "Payment successful! Your subscription is being activated...",
+                  {
+                    duration: 3000,
+                  }
+                );
 
                 const signature = response.razorpay_signature;
                 const razorpay_payment_id = response.razorpay_payment_id;
 
                 try {
                   const response2 = await axios.post(
-                      `${BACKEND_URL}/billing/verify-payment`,
-                      {
-                        signature,
-                        razorpay_payment_id,
-                        orderId: res.data.orderId
+                    `${BACKEND_URL}/billing/verify-payment`,
+                    {
+                      signature,
+                      razorpay_payment_id,
+                      orderId: res.data.orderId,
+                    },
+                    {
+                      headers: {
+                        Authorization: `Bearer ${localStorage.getItem("token")}`,
                       },
+                    }
+                  );
+
+                  if (response2.data.success) {
+                    toast.success(
+                      "Payment successful! Your subscription is being activated...",
                       {
-                        headers: {
-                          "Authorization": `Bearer ${localStorage.getItem("token")}`
-                        }
+                        duration: 3000,
                       }
                     );
-      
-                    if (response2.data.success) {
-                      toast.success("Payment successful! Your subscription is being activated...", {
-                        duration: 3000
-                      });
-                      // Refresh user credits
-                      window.location.reload();
-                    } else {
-                      toast.error("Payment failed! Please try again.");
-                    }
+                    // Refresh user credits by invalidating cache
+                    await queryClient.invalidateQueries({
+                      queryKey: [QUERY_KEYS.CREDITS],
+                    });
+                  } else {
+                    toast.error("Payment failed! Please try again.");
+                  }
                 } catch (error: any) {
                   console.error("Error verifying payment:", error);
-                  toast.error(error?.response?.data?.error || "Payment failed! Please try again.");
+                  toast.error(
+                    error?.response?.data?.error ||
+                      "Payment failed! Please try again."
+                  );
                 }
               }
             },
@@ -193,7 +220,7 @@ const RazorpayPayment: React.FC<RazorpayPaymentProps> = ({
               ondismiss: () => {
                 setIsProcessing(false);
                 toast.info("Payment cancelled");
-              }
+              },
             },
             theme: {
               color: "#F37254",
@@ -209,7 +236,7 @@ const RazorpayPayment: React.FC<RazorpayPaymentProps> = ({
     } catch (error: any) {
       console.error("Payment initialization error:", error);
       toast.dismiss("payment-init");
-      
+
       if (error?.response?.status === 401) {
         toast.error("Please login again to continue");
         router.push("/auth");
@@ -217,9 +244,9 @@ const RazorpayPayment: React.FC<RazorpayPaymentProps> = ({
         toast.error("Too many requests. Please try again later.");
       } else {
         toast.error(
-          error?.response?.data?.error || 
-          error?.message ||
-          "Failed to initialize payment. Please try again."
+          error?.response?.data?.error ||
+            error?.message ||
+            "Failed to initialize payment. Please try again."
         );
       }
     } finally {
@@ -243,13 +270,11 @@ const RazorpayPayment: React.FC<RazorpayPaymentProps> = ({
       ) : userCredits?.isPremium ? (
         "Already Subscribed ✓"
       ) : (
-        children || `Subscribe for ${plan.currency}${plan.price}/${plan.interval}`
+        children ||
+        `Subscribe for ${plan.currency}${plan.price}/${plan.interval}`
       )}
     </Button>
   );
 };
 
 export default RazorpayPayment;
-
-
-

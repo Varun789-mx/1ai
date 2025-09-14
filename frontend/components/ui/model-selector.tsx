@@ -127,7 +127,7 @@ export function ModelSelector({
       onValueChange={handleValueChange}
       disabled={disabled}
     >
-      <SelectTrigger className="bg-accent max-h-8 active:ring-0">
+      <SelectTrigger className="bg-muted max-h-8 active:ring-0">
         <SelectValue className="h-5" placeholder="Select Model">
           {selectedModelObj && (
             <div className="flex items-center gap-2">

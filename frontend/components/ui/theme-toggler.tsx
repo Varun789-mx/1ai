@@ -4,6 +4,7 @@ import * as React from "react";
 import { useTheme } from "next-themes";
 import { useSidebar } from "./sidebar";
 import { cn } from "@/lib/utils";
+import { Button } from "./button";
 
 export function SelectTheme() {
   const { setTheme, theme } = useTheme();
@@ -13,12 +14,13 @@ export function SelectTheme() {
       <div
         className={cn(
           "flex cursor-pointer items-center gap-2 rounded-lg text-center",
-          open && "flex-1 justify-end",
+          open && "flex-1 justify-end"
         )}
       >
-        <div
+        <Button
           onClick={() => setTheme(theme === "light" ? "dark" : "light")}
-          className="hover:bg-accent flex size-7 items-center justify-center rounded-lg"
+          size="sm"
+          variant="outline"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -39,7 +41,7 @@ export function SelectTheme() {
             <path d="M12 14.3l7.37 -7.37"></path>
             <path d="M12 19.6l8.85 -8.85"></path>
           </svg>
-        </div>
+        </Button>
       </div>
     </>
   );

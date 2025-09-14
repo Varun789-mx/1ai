@@ -10,7 +10,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         accent:
-          "bg-yellow-50 dark:bg-yellow-400/10 border border-yellow-100 dark:border-yellow-400/10 cursor-pointer text-yellow-500",
+          "bg-yellow-50 dark:bg-yellow-400/10 border border-yellow-400/50 dark:border-yellow-400/10 cursor-pointer text-yellow-500",
         default:
           "bg-primary text-primary-foreground shadow-xs hover:bg-primary/90",
         destructive:

@@ -21,16 +21,16 @@ export default function ChatLayout({
         >
           <UIStructure />
           <SidebarInset className="min-!h-svh p-2">
-            <div className="bg-muted dark:bg-muted/60 relative h-[calc(100vh-16px)] min-h-[calc(100vh-16px)] w-full rounded-xl p-4">
-              <div className="absolute top-0 left-0 z-[50] flex h-12 w-full items-center justify-between p-3">
+            <div className="bg-muted relative h-full min-h-[calc(100vh-16px)] w-full rounded-2xl p-2">
+              <div className="sticky top-0 z-[50] flex h-12 w-full items-center justify-between bg-gradient-to-b from-muted via-muted/85 to-muted/0 px-2">
                 <SidebarToggle />
                 <div className="flex items-center gap-2">
                   <UpgradeCTA variant="topbar" />
                   <SelectTheme />
                 </div>
               </div>
-              <div className="mx-auto flex h-auto w-full max-w-3xl flex-col overflow-y-hidden">
-                <div className="flex-1">{children}</div>
+              <div className="mx-auto flex h-auto w-full max-w-3xl flex-col">
+                <div className="flex-1 relative">{children}</div>
               </div>
             </div>
           </SidebarInset>

@@ -1,16 +1,17 @@
 "use client";
 import React, { useState, useRef } from "react";
-import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { ArrowUpIcon, SpinnerGapIcon, CopyIcon, CheckIcon } from "@phosphor-icons/react";
+import {
+  SpinnerGapIcon,
+  CopyIcon,
+  CheckIcon,
+  ArrowRightIcon,
+} from "@phosphor-icons/react";
 import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
-import SyntaxHighlighter from "react-syntax-highlighter";
-import { atomOneDark } from "react-syntax-highlighter/dist/esm/styles/hljs";
-import { useTheme } from "next-themes";
-import { BACKEND_URL, cn } from "@/lib/utils";
+import { BACKEND_URL } from "@/lib/utils";
 import { useUser } from "@/hooks/useUser";
 import { useRouter } from "next/navigation";
+import { useMarkdown } from "@/hooks/useMarkdown";
 
 interface AppPageProps {
   params: Promise<{ id: string }>;
@@ -24,8 +25,7 @@ export default function AppPage({ params }: AppPageProps) {
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
-  const { resolvedTheme } = useTheme();
-  const { user, isLoading: isUserLoading } = useUser();
+  const { user } = useUser();
   const router = useRouter();
 
   React.useEffect(() => {
@@ -91,17 +91,19 @@ export default function AppPage({ params }: AppPageProps) {
                 try {
                   const parsedData = JSON.parse(data);
                   if (parsedData.error) {
-                    setResponse(prev => prev + `Error: ${parsedData.error}\n`);
+                    setResponse(
+                      (prev) => prev + `Error: ${parsedData.error}\n`
+                    );
                     continue;
                   }
                 } catch {
                   // If parsing fails, treat as plain text
                 }
               }
-              
+
               // For normal streaming, the data is raw text content
               if (data && data !== "[DONE]") {
-                setResponse(prev => prev + data);
+                setResponse((prev) => prev + data);
               }
             } catch (e) {
               console.error("Error processing data:", e);
@@ -146,7 +148,7 @@ export default function AppPage({ params }: AppPageProps) {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "Authorization": `Bearer ${localStorage.getItem("token")}`,
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
         body: JSON.stringify({
           article: input,
@@ -164,57 +166,72 @@ export default function AppPage({ params }: AppPageProps) {
     }
   };
 
+  const {
+    preprocessMarkdown,
+    markdownComponents,
+    remarkPlugins,
+    rehypePlugins,
+  } = useMarkdown({
+    onCopy: handleCopy,
+    copied,
+  });
+
   return (
     <div className="flex h-full w-full flex-col items-center justify-start gap-6 p-6">
-      <div className="w-full max-w-4xl">
+      <div className="w-full max-w-4xl flex flex-col gap-8">
         <h1 className="text-2xl font-bold mb-2">
-          {appId ? appId.replace(/-/g, " ").replace(/\b\w/g, l => l.toUpperCase()) : "App"}
+          {appId
+            ? appId.replace(/-/g, " ").replace(/\b\w/g, (l) => l.toUpperCase())
+            : "App"}
         </h1>
         <p className="text-muted-foreground mb-6">
-          {appId === "article-summarizer" 
+          {appId === "article-summarizer"
             ? "Enter article text to get a summary"
-            : `Use the ${appId} app`
-          }
+            : `Use the ${appId} app`}
         </p>
 
         <form onSubmit={handleSubmit} className="w-full space-y-4">
-          <div className="bg-muted/20 backdrop-blur-3xl border border-border/50 rounded-2xl p-4">
-            <Textarea
+          <div className="bg-muted/20 backdrop-blur-3xl border border-border/50 rounded-2xl p-2 flex flex-col gap-2">
+            <textarea
+              rows={10}
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.shiftKey) {
                   e.preventDefault();
-               
+
                   void handleSubmit(e);
                 }
               }}
               placeholder={
-                appId === "article-summarizer" 
+                appId === "article-summarizer"
                   ? "Paste article text here..."
                   : "Enter your input..."
               }
-              className="min-h-[100px] resize-none border-none bg-transparent shadow-none ring-0 focus-visible:ring-0"
+              className="resize-none border-none shadow-none ring-0 focus-visible:ring-0 focus:outline-none focus:ring-0 no-scrollbar bg-accent/30 dark:bg-accent/10 flex w-full flex-col rounded-xl p-3 h-full
+              "
               disabled={isLoading}
             />
-            <div className="mt-4 flex justify-end">
+
+            <div className="flex justify-end">
               <Button
                 type="submit"
                 disabled={isLoading || !input.trim()}
+                size="icon"
               >
                 {isLoading ? (
-                  <SpinnerGapIcon className="mr-2 h-4 w-4 animate-spin" />
+                  <SpinnerGapIcon className="h-4 w-4 animate-spin" />
                 ) : (
-                  <ArrowUpIcon className="mr-2 h-4 w-4" />
+                  <ArrowRightIcon className="h-4 w-4" />
                 )}
-                {isLoading ? "Processing..." : "Submit"}
+                {/* {isLoading ? "Processing..." : "Submit"} */}
               </Button>
             </div>
           </div>
         </form>
 
         {(response || isLoading || error) && (
-          <div className="mt-6 w-full">
+          <div className="w-full">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-lg font-semibold">Response:</h2>
               {response && (
@@ -233,7 +250,7 @@ export default function AppPage({ params }: AppPageProps) {
                 </Button>
               )}
             </div>
-            
+
             <div className="bg-muted/10 border border-border/50 rounded-lg p-6 min-h-[200px]">
               {error && (
                 <div className="flex items-center space-x-2 text-destructive">
@@ -241,81 +258,30 @@ export default function AppPage({ params }: AppPageProps) {
                   <span className="text-sm font-medium">{error}</span>
                 </div>
               )}
-              
+
               {isLoading && !response && !error && (
                 <div className="flex items-center space-x-2">
                   <div className="bg-accent h-2.5 w-2.5 animate-bounce rounded-full [animation-delay:0s]"></div>
                   <div className="bg-accent h-2.5 w-2.5 animate-bounce rounded-full [animation-delay:0.2s] [animation-direction:reverse]"></div>
                   <div className="bg-accent h-2.5 w-2.5 animate-bounce rounded-full [animation-delay:0.4s]"></div>
-                  <span className="text-muted-foreground text-sm ml-2">Processing...</span>
+                  <span className="text-muted-foreground text-sm ml-2">
+                    Processing...
+                  </span>
                 </div>
               )}
-              
+
               {response && (
-                <div className="prose dark:prose-invert max-w-none">
-                  <ReactMarkdown 
-                    remarkPlugins={[remarkGfm]}
-                    components={{
-                      code(props) {
-                        const { children, className, ...rest } = props;
-                        const match = /language-(\w+)/.exec(className ?? "");
-                        const isInline = !match;
-                        
-                        return isInline ? (
-                          <code
-                            className={cn(
-                              "bg-accent rounded-sm px-1 py-0.5 text-sm",
-                              className
-                            )}
-                            {...rest}
-                          >
-                            {children}
-                          </code>
-                        ) : (
-                          <div className="my-4 overflow-hidden rounded-md">
-                            <div className="bg-accent flex items-center justify-between px-4 py-2 text-sm">
-                              <div>{match ? match[1] : "text"}</div>
-                            </div>
-                            <SyntaxHighlighter
-                              language={match ? match[1] : "text"}
-                              style={atomOneDark}
-                              customStyle={{
-                                margin: 0,
-                                padding: "1rem",
-                                backgroundColor:
-                                  resolvedTheme === "dark" ? "#1a1620" : "#f5ecf9",
-                                color:
-                                  resolvedTheme === "dark" ? "#e5e5e5" : "#171717",
-                                borderRadius: 0,
-                                borderBottomLeftRadius: "0.375rem",
-                                borderBottomRightRadius: "0.375rem",
-                              }}
-                            >
-                              {String(children).replace(/\n$/, "")}
-                            </SyntaxHighlighter>
-                          </div>
-                        );
-                      },
-                      strong: (props) => (
-                        <span className="font-bold">{props.children}</span>
-                      ),
-                      a: (props) => (
-                        <a
-                          className="text-primary underline hover:no-underline"
-                          href={props.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          {props.children}
-                        </a>
-                      ),
-                    }}
+                <div className="prose prose-sm dark:prose-invert max-w-none text-sm">
+                  <ReactMarkdown
+                    remarkPlugins={remarkPlugins}
+                    rehypePlugins={rehypePlugins}
+                    components={markdownComponents}
                   >
-                    {response}
+                    {preprocessMarkdown(response)}
                   </ReactMarkdown>
                 </div>
               )}
-              
+
               {isLoading && response && (
                 <div className="mt-4 flex items-center space-x-2">
                   <div className="bg-accent h-1.5 w-1.5 animate-bounce rounded-full [animation-delay:0s]"></div>

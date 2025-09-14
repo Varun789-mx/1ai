@@ -119,10 +119,10 @@ export function Email({
                       type="submit"
                       disabled={sendingRequest || !form.formState.isValid}
                     >
-                      {sendingRequest ? "Sending..." : "Continue"}
+                      {sendingRequest ? "..." : "Continue"}
                     </Button>
                     <Link href="/" className="w-full">
-                      <Button variant="link" size="lg" className="w-full">
+                      <Button variant="secondary" size="lg" className="w-full">
                         Back to chat
                       </Button>
                     </Link>
