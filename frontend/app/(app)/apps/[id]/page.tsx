@@ -7,7 +7,7 @@ import {
   CheckIcon,
   ArrowRightIcon,
 } from "@phosphor-icons/react";
-import ReactMarkdown from "react-markdown";
+import { Response } from "@/components/ai-elements/response";
 import { BACKEND_URL } from "@/lib/utils";
 import { useUser } from "@/hooks/useUser";
 import { useRouter } from "next/navigation";
@@ -272,13 +272,9 @@ export default function AppPage({ params }: AppPageProps) {
 
               {response && (
                 <div className="prose prose-sm dark:prose-invert max-w-none text-sm">
-                  <ReactMarkdown
-                    remarkPlugins={remarkPlugins}
-                    rehypePlugins={rehypePlugins}
-                    components={markdownComponents}
-                  >
-                    {preprocessMarkdown(response)}
-                  </ReactMarkdown>
+                  <Response>
+                    {response}
+                  </Response>
                 </div>
               )}
 

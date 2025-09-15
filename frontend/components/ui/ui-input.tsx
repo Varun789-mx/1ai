@@ -11,7 +11,7 @@ import {
   PaperPlaneRightIcon,
   StopIcon,
 } from "@phosphor-icons/react";
-import ReactMarkdown from "react-markdown";
+import { Response } from "@/components/ai-elements/response";
 import { Geist_Mono } from "next/font/google";
 import { BACKEND_URL, cn } from "@/lib/utils";
 import TabsSuggestion from "./tabs-suggestion";
@@ -93,13 +93,9 @@ const MessageComponent = memo(
               : "w-full p-0"
           )}
         >
-          <ReactMarkdown
-            remarkPlugins={remarkPlugins}
-            rehypePlugins={rehypePlugins}
-            components={markdownComponents}
-          >
+          <Response>
             {preprocessMarkdown(message.content)}
-          </ReactMarkdown>
+          </Response>
         </div>
         <div className="font-medium">
           {message.role === "assistant" && (

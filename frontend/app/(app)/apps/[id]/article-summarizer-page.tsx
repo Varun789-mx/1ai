@@ -2,12 +2,8 @@
 import React, { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { CopyIcon, CheckIcon } from "@phosphor-icons/react";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
-import SyntaxHighlighter from "react-syntax-highlighter";
-import { atomOneDark } from "react-syntax-highlighter/dist/esm/styles/hljs";
-import { useTheme } from "next-themes";
-import { BACKEND_URL, cn } from "@/lib/utils";
+import { Response } from "@/components/ai-elements/response";
+import { BACKEND_URL } from "@/lib/utils";
 
 interface ArticleSummarizerData {
   id: string;
@@ -26,7 +22,6 @@ export default function ArticleSummarizerPage({ convoId }: ArticleSummarizerPage
   const [isLoading, setIsLoading] = useState(true);
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const { resolvedTheme } = useTheme();
 
   const handleCopy = async (content: string) => {
     try {
@@ -142,66 +137,9 @@ export default function ArticleSummarizerPage({ convoId }: ArticleSummarizerPage
               
               <div className="bg-muted/20 backdrop-blur-3xl border border-border/50 rounded-2xl p-6">
                 <div className="prose dark:prose-invert max-w-none">
-                  <ReactMarkdown 
-                    remarkPlugins={[remarkGfm]}
-                    components={{
-                      code(props) {
-                        const { children, className, ...rest } = props;
-                        const match = /language-(\w+)/.exec(className ?? "");
-                        const isInline = !match;
-                        
-                        return isInline ? (
-                          <code
-                            className={cn(
-                              "bg-accent rounded-sm px-1 py-0.5 text-sm",
-                              className
-                            )}
-                            {...rest}
-                          >
-                            {children}
-                          </code>
-                        ) : (
-                          <div className="my-4 overflow-hidden rounded-md">
-                            <div className="bg-accent flex items-center justify-between px-4 py-2 text-sm">
-                              <div>{match ? match[1] : "text"}</div>
-                            </div>
-                            <SyntaxHighlighter
-                              language={match ? match[1] : "text"}
-                              style={atomOneDark}
-                              customStyle={{
-                                margin: 0,
-                                padding: "1rem",
-                                backgroundColor:
-                                  resolvedTheme === "dark" ? "#1a1620" : "#f5ecf9",
-                                color:
-                                  resolvedTheme === "dark" ? "#e5e5e5" : "#171717",
-                                borderRadius: 0,
-                                borderBottomLeftRadius: "0.375rem",
-                                borderBottomRightRadius: "0.375rem",
-                              }}
-                            >
-                              {String(children).replace(/\n$/, "")}
-                            </SyntaxHighlighter>
-                          </div>
-                        );
-                      },
-                      strong: (props) => (
-                        <span className="font-bold">{props.children}</span>
-                      ),
-                      a: (props) => (
-                        <a
-                          className="text-primary underline hover:no-underline"
-                          href={props.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          {props.children}
-                        </a>
-                      ),
-                    }}
-                  >
+                  <Response>
                     {data.summary}
-                  </ReactMarkdown>
+                  </Response>
                 </div>
               </div>
             </div>
