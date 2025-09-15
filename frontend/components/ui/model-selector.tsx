@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { DEFAULT_MODEL_ID, MODELS, getModelById } from "@/models/constants";
 import type { Model } from "@/models/types";
 import { getModelProviderIcon } from "@/models/utils";
+import { useModel } from "@/hooks/use-model";
 import {
   Select,
   SelectContent,
@@ -42,19 +43,25 @@ export function ModelSelector({
   disabled = false,
   showIcons = true,
 }: ModelSelectorProps) {
-  const [selectedModel, setSelectedModel] = useState<string>(
-    value ?? DEFAULT_MODEL_ID
-  );
   const { userCredits } = useCredits();
+  
+  const { modelId: persistedModelId, setModelId } = useModel({
+    initialModel: value ?? DEFAULT_MODEL_ID,
+    storageKey: "preferredModel",
+    persistToLocalStorage: true,
+  });
+
+  const selectedModel = value ?? persistedModelId;
 
   useEffect(() => {
-    if (value && value !== selectedModel) {
-      setSelectedModel(value);
+    if (value && value !== persistedModelId) {
+      setModelId(value);
     }
-  }, [value]);
+  }, [value, persistedModelId, setModelId]);
 
   const handleValueChange = (newValue: string) => {
-    setSelectedModel(newValue);
+    setModelId(newValue);
+    
     if (onValueChange) {
       onValueChange(newValue);
     }

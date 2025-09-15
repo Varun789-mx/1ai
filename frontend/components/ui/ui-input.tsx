@@ -17,6 +17,7 @@ import { BACKEND_URL, cn } from "@/lib/utils";
 import TabsSuggestion from "./tabs-suggestion";
 import { ModelSelector } from "@/components/ui/model-selector";
 import { DEFAULT_MODEL_ID } from "@/models/constants";
+import { useModel } from "@/hooks/use-model";
 import { useTheme } from "next-themes";
 import { ArrowDownIcon } from "lucide-react";
 import { useUser } from "@/hooks/useUser";
@@ -176,7 +177,13 @@ MessagesList.displayName = "MessagesList";
 const UIInput = ({
   conversationId: initialConversationId,
 }: UIInputProps = {}) => {
-  const [model, setModel] = useState<string>(DEFAULT_MODEL_ID);
+  // Use persistent model selection instead of defaulting to DEFAULT_MODEL_ID
+  const { modelId: persistedModelId, setModelId } = useModel({
+    storageKey: "preferredModel",
+    persistToLocalStorage: true,
+  });
+  
+  const [model, setModel] = useState<string>(persistedModelId);
   const [query, setQuery] = useState<string>("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [showWelcome, setShowWelcome] = useState(true);
@@ -198,6 +205,19 @@ const UIInput = ({
   const queryClient = useQueryClient();
   const { refreshExecutions } = useExecutionContext();
   const router = useRouter();
+
+  // Sync local model state with persistent model selection
+  useEffect(() => {
+    if (persistedModelId !== model) {
+      setModel(persistedModelId);
+    }
+  }, [persistedModelId]);
+
+  // Update persistent storage when model changes
+  const handleModelChange = useCallback((newModel: string) => {
+    setModel(newModel);
+    setModelId(newModel);
+  }, [setModelId]);
 
   const toggleWrap = useCallback(() => {
     setIsWrapped((prev) => !prev);
@@ -581,7 +601,7 @@ const UIInput = ({
               <div className="flex items-center gap-2">
                 <ModelSelector
                   value={model}
-                  onValueChange={setModel}
+                  onValueChange={handleModelChange}
                   disabled={
                     isLoading ||
                     !!(
