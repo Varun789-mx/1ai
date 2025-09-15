@@ -115,7 +115,7 @@ export default function ArticleSummarizerPage({ convoId }: ArticleSummarizerPage
                 </Button>
               </div>
               
-              <div className="bg-muted/10 border border-border/50 rounded-lg p-6">
+              <div className="bg-muted/20 backdrop-blur-3xl border border-border/50 rounded-2xl p-6">
                 <div className="prose dark:prose-invert max-w-none">
                   <p className="whitespace-pre-wrap">{data.article}</p>
                 </div>
@@ -140,7 +140,7 @@ export default function ArticleSummarizerPage({ convoId }: ArticleSummarizerPage
                 </Button>
               </div>
               
-              <div className="bg-muted/10 border border-border/50 rounded-lg p-6">
+              <div className="bg-muted/20 backdrop-blur-3xl border border-border/50 rounded-2xl p-6">
                 <div className="prose dark:prose-invert max-w-none">
                   <ReactMarkdown 
                     remarkPlugins={[remarkGfm]}
@@ -223,7 +223,7 @@ export default function ArticleSummarizerPage({ convoId }: ArticleSummarizerPage
         {/* Error State */}
         {error && (
           <div className="w-full">
-            <div className="bg-muted/10 border border-destructive/20 rounded-lg p-6">
+            <div className="bg-muted/20 backdrop-blur-3xl border border-destructive/20 rounded-2xl p-6">
               <div className="flex items-center space-x-2 text-destructive">
                 <div className="h-2 w-2 rounded-full bg-destructive"></div>
                 <span className="text-sm font-medium">{error}</span>

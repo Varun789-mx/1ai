@@ -177,14 +177,14 @@ export default function AppPage({ params }: AppPageProps) {
   });
 
   return (
-    <div className="flex h-full w-full flex-col items-center justify-start gap-6 p-6">
-      <div className="w-full max-w-4xl flex flex-col gap-8">
-        <h1 className="text-2xl font-bold mb-2">
+    <div className="flex h-full w-full flex-col items-center justify-start gap-6 sm:pb-6">
+      <div className="w-full max-w-4xl flex flex-col gap-6">
+        <h1 className="text-2xl font-bold px-4 sm:px-0">
           {appId
             ? appId.replace(/-/g, " ").replace(/\b\w/g, (l) => l.toUpperCase())
             : "App"}
         </h1>
-        <p className="text-muted-foreground mb-6">
+        <p className="text-muted-foreground">
           {appId === "article-summarizer"
             ? "Enter article text to get a summary"
             : `Use the ${appId} app`}
