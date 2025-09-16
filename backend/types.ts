@@ -21,82 +21,82 @@ export const MODELS: ModelFull[] = [
   },
   {
     id: "deepseek/deepseek-r1:free",
-    name: "DeepSeek R1 (free)",
+    name: "DeepSeek R1",
     isPremium: true
   },
   {
     id: "deepseek/deepseek-chat-v3-0324:free",
-    name: "DeepSeek Chat v3 0324 (free)",
+    name: "DeepSeek Chat v3 0324",
     isPremium: true
   },
   {
     id: "meta-llama/llama-3.3-70b-instruct:free",
-    name: "Llama 3.3 70B Instruct (free)",
+    name: "Llama 3.3 70B Instruct",
     isPremium: true
   },
   {
     id: "mistralai/mistral-small-24b-instruct-2501:free",
-    name: "Mistral Small 24B Instruct 2501 (free)",
+    name: "Mistral Small 24B Instruct 2501",
     isPremium: true
   },
   {
     id: "qwen/qwen-2.5-72b-instruct:free",
-    name: "Qwen 2.5 72B Instruct (free)",
+    name: "Qwen 2.5 72B Instruct",
     isPremium: true
   },
   {
     id: "moonshotai/kimi-k2:free",
-    name: "Moonshot Kimi K2 (free)",
+    name: "Moonshot Kimi K2",
     isPremium: true
   },
   {
     id: "rekaai/reka-flash-3:free",
-    name: "Reka Flash 3 (free)",
+    name: "Reka Flash 3",
     isPremium: true
   },
   {
     id: "z-ai/glm-4.5-air:free",
-    name: "GLM 4.5 Air (free)",
+    name: "GLM 4.5 Air",
     isPremium: true
   },
   {
     id: "tencent/hunyuan-a13b-instruct:free",
-    name: "Tencent Hunyuan A13B Instruct (free)",
+    name: "Tencent Hunyuan A13B Instruct",
     isPremium: true
   },
   {
     id: "google/gemma-3n-e2b-it:free",
-    name: "Google Gemma 3n e2B IT (free)",
+    name: "Google Gemma 3n e2B IT",
     isPremium: true
   },
   {
     id: "google/gemma-3-27b-it:free",
-    name: "Google Gemma 3 27B IT (free)",
+    name: "Google Gemma 3 27B IT",
     isPremium: true
   },
   {
     id: "cognitivecomputations/dolphin3.0-mistral-24b:free",
-    name: "Dolphin 3.0 Mistral 24B (free)",
+    name: "Dolphin 3.0 Mistral 24B",
     isPremium: true
   },
   {
     id: "google/gemma-2-9b-it:free",
-    name: "Google Gemma 2 9B IT (free)",
+    name: "Google Gemma 2 9B IT",
     isPremium: true
   },
   {
     id: "shisa-ai/shisa-v2-llama3.3-70b:free",
-    name: "Shisa v2 Llama 3.3 70B (free)",
+    name: "Shisa v2 Llama 3.3 70B",
     isPremium: true
   },
   {
     id: "tngtech/deepseek-r1t-chimera:free",
-    name: "DeepSeek R1T Chimera (free)",
+    name: "DeepSeek R1T Chimera",
     isPremium: true
   },
   {
     id: "microsoft/mai-ds-r1:free",
-    name: "Microsoft MAI DS-R1 (free)",
+    name: "Microsoft MAI DS-R1",
     isPremium: true
   },
   {
@@ -106,7 +106,7 @@ export const MODELS: ModelFull[] = [
   },
   {
     id: "openai/gpt-oss-20b:free",
-    name: "OpenAI GPT-OSS 20B (free)",
+    name: "OpenAI GPT-OSS 20B",
     isPremium: true
   },
   {
