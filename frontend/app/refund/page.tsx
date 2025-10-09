@@ -36,11 +36,11 @@ export default function RefundPolicy() {
               <p className="font-medium mb-4">
                 Under any other circumstance, we will not consider any requests for refund as this is a digital product.
               </p>
-              <div className="bg-red-500/20 border border-red-500/30 rounded-lg p-4">
+              {/* <div className="bg-red-500/20 border border-red-500/30 rounded-lg p-4">
                 <p className="text-center font-semibold">
                   All digital course purchases are final and non-refundable except for the specific cases mentioned above.
                 </p>
-              </div>
+              </div> */}
             </div>
 
           </CardContent>
