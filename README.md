@@ -40,6 +40,11 @@ Update .env creds
   ...
 ```
 
+Migrate the db
+```
+  bunx prisma migrate dev
+```
+
 To run:
 
 ```bash
