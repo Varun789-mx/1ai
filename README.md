@@ -24,6 +24,22 @@ To install dependencies:
 bun install
 ```
 
+Start database locally
+```
+  docker run -p 5432:5432 -d -e POSTGRES_PASSWORD=postgres postgres
+```
+
+Copy .env.example to .env
+```
+  cp .env.example .env
+```
+
+Update .env creds
+```
+  DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres
+  ...
+```
+
 To run:
 
 ```bash
