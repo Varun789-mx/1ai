@@ -8,6 +8,11 @@ To install dependencies:
 bun install
 ```
 
+Update .env file
+```
+NEXT_PUBLIC_BACKEND_URL=http://localhost:3000
+```
+
 To run:
 
 ```bash

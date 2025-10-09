@@ -8,7 +8,8 @@ export const createCompletion = async (
   messages: Message[], 
     model: MODEL,
     cb: (chunk: string) => void,
-    systemPrompt?: string
+    systemPrompt?: string,
+    tools?: any[] // TODO: get rid of any
 ) => {
     return new Promise<void>(async (resolve, reject) => {
         const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
@@ -22,8 +23,11 @@ export const createCompletion = async (
               messages: messages,
               stream: true,
               system: systemPrompt,
+              tools: tools,
             }),
         });
+
+        console.log("response", response.status);
           
           const reader = response.body?.getReader();
           if (!reader) {
@@ -77,6 +81,9 @@ export const createCompletion = async (
                 }
               }
             }
+          } catch(e) {
+            console.error("Error in completion:", e);
+            console.log(e);
           } finally {
             resolve()
             reader.cancel();
