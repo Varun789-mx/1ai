@@ -511,10 +511,10 @@ const UIInput = ({
       {!query && showWelcome && messages.length === 0 ? (
         <div className="flex h-[calc(100vh-200px)] w-full flex-col">
           <div className="flex h-full w-full flex-col items-center justify-center">
-            <TabsSuggestion
+            {/* <TabsSuggestion
               suggestedInput={query}
               setSuggestedInput={setQuery}
-            />
+            /> */}
           </div>
         </div>
       ) : (
