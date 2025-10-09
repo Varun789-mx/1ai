@@ -21,7 +21,7 @@ const pricingPlans = [
     popular: true,
     features: [
       { text: "Early access to new features", icon: LightningIcon },
-      { text: "Advanced analytics dashboard", icon: ChartBarIcon },
+      // { text: "Advanced analytics dashboard", icon: ChartBarIcon },
       { text: "Custom AI model preferences", icon: SlidersIcon },
       { text: "API access (coming soon)", icon: CodeIcon },
     ],
