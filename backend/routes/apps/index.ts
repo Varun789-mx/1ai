@@ -2,6 +2,7 @@ import { Router } from "express";
 import { ArticleSummarizer } from "./article-summarizer";
 import { authMiddleware } from "../../auth-middleware";
 import { PrismaClient } from "../../generated/prisma";
+import websiteCreatorRouter from "./website-creator";
 
 const router = Router();
 
@@ -77,5 +78,8 @@ router.post("/article-summarizer", authMiddleware, (req, res) => {
         res.end();
     });
 });
+
+
+router.use("/website-creator", websiteCreatorRouter);
 
 export default router;

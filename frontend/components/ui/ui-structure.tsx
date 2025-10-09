@@ -87,6 +87,14 @@ export function UIStructure() {
       icon: "📄",
       credits: 2,
     },
+    {
+      id: "website-creator",
+      name: "Website creator",
+      description:
+        "Create and deploy a new app",
+      icon: "🌐",
+    },
+    
   ];
 
   const handleAppNavigation = (appId: string) => {
@@ -142,9 +150,9 @@ export function UIStructure() {
                           <div className="text-xs text-muted-foreground leading-relaxed">
                             {app.description}
                           </div>
-                          <span className="text-xs bg-yellow-50 dark:bg-yellow-400/10 text-yellow-500 px-2 py-0.5 rounded w-fit">
+                          {app.credits && <span className="text-xs bg-yellow-50 dark:bg-yellow-400/10 text-yellow-500 px-2 py-0.5 rounded w-fit">
                             {app.credits} credits per use
-                          </span>
+                          </span>}
                         </div>
                       </DropdownMenuItem>
                     ))}

@@ -140,10 +140,6 @@ export default function AppPage({ params }: AppPageProps) {
     abortControllerRef.current = new AbortController();
 
     try {
-      console.log(input);
-      console.log(appId);
-      console.log(BACKEND_URL);
-      console.log(`${BACKEND_URL}/apps/${appId}`);
       const response = await fetch(`${BACKEND_URL}/apps/${appId}`, {
         method: "POST",
         headers: {
