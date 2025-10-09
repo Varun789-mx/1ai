@@ -22,8 +22,7 @@ export const CreateFileToolSchema = {
             description:
               "Updated contents of the file",
           }
-        },
-        required: ['path', 'contents'],
+        }
       },
     },
 }

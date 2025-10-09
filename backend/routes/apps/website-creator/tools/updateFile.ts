@@ -23,6 +23,5 @@ export const UpdateFileToolSchema = {
                 description: "The git diff of the changes to apply to the file",
             },
         },
-        required: ['path', 'diff'],
     },
 }

@@ -19,6 +19,5 @@ export const DeleteFileToolSchema = {
           },
           }
         },
-        required: ['path'],
     },
 }

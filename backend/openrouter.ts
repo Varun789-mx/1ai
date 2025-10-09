@@ -60,6 +60,7 @@ export const createCompletion = async (
                   console.log("max token iterations 2");
                     break
                 };
+
           
                 const line = buffer.slice(0, lineEnd).trim();
                 buffer = buffer.slice(lineEnd + 1);
