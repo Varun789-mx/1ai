@@ -40,6 +40,7 @@ model Execution {
 enum ExecutionType {
   CONVERSATION
   ARTICLE_SUMMARIZER
+  WEBSITE_CREATOR
 }
 
 model Conversation {
@@ -112,4 +113,42 @@ model ArticleSummarizer {
   summary String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+model WebsiteCreator {
+  id                      String @id @default(uuid())
+  initialPrompt           String
+  websiteCreatorMessages  WebsiteCreatorMessage[]
+}
+
+
+model WebsiteCreatorMessage {
+  id                      String @id @default(uuid())
+  websiteCreatorId        String
+  websiteCreator          WebsiteCreator   @relation(fields: [websiteCreatorId], references: [id])
+  type                    WebsiteCreatorType
+  role                    WebsiteCreatorRole
+  hidden                  Boolean           @default(false)
+  contents                String
+  toolCall                ToolCall?
+}
+
+enum ToolCall {
+  CREATE_FILE
+  UPDATE_FILE
+  DELETE_FILE
+  GET_FILE
+  CREATE_DIRECTORY
+  RUN_SCRIPT
+}
+
+enum WebsiteCreatorRole {
+  USER
+  ASSISTANT
+}
+
+enum WebsiteCreatorType {
+  TOOL_CALL
+  TEXT_MESSAGE
+  USER_CODE_UPDATE
 }
